@@ -1,0 +1,78 @@
+/* athari.dev — the ventures answer the visitor. Loaded after refine.css; the stage stays graphite in both themes. */
+
+/* ---------- pause: everything here that moves by itself stops with this ---------- */
+.living-toggle{display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;transition:border-color .2s}
+.living-toggle:hover{border-color:var(--dim)}
+.living-toggle[hidden]{display:none}
+.living-toggle svg{width:16px;height:16px;stroke-width:1.7}
+.living-toggle .play,.living-toggle[aria-pressed=true] .pause{display:none}
+.living-toggle[aria-pressed=true] .play{display:block}
+.ventures-side{align-items:center}
+.ventures-side .ventures-lead{margin:0}
+
+/* ---------- Project Lucid: four doors, one open ---------- */
+.dream{position:relative;margin:0 0 20px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--surface);transition:border-color .35s,box-shadow .5s,background-color .35s}
+.dream:hover{border-color:color-mix(in srgb,var(--glow) 42%,var(--line));box-shadow:0 34px 60px -44px color-mix(in srgb,var(--glow) 70%,transparent)}
+.doors{position:relative;display:flex;gap:10px;height:430px;padding:10px;background:radial-gradient(80% 90% at 50% 110%,color-mix(in srgb,var(--glow) 24%,transparent),transparent 70%),#101114}
+.door{position:relative;flex:1 1 0;min-width:0;overflow:hidden;border-radius:13px;background:#0a0b0d;color:#ecebe6;perspective:900px;isolation:isolate;transition:flex-grow .95s var(--ease-out)}
+.door.open{flex-grow:5.4}
+.door:focus-visible{outline:2px solid var(--glow);outline-offset:2px;border-radius:13px}
+.door img,.door video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--at,50%) 50%}
+.door img{filter:saturate(.75) brightness(.8);transition:filter .8s}
+.door.open img{filter:none}
+.door video{opacity:0;transition:opacity .35s}
+.door.open video.on{opacity:1}
+/* The leaf stands ajar, with the other world showing past its edge, and swings away when chosen. */
+.door-leaf{position:absolute;z-index:1;inset:0;transform-origin:0 50%;transform:rotateY(-24deg);backface-visibility:hidden;border-radius:inherit;background:linear-gradient(100deg,#1f2025,#16171a 60%,#1b1c20);box-shadow:inset 0 0 0 1px #ffffff12,14px 0 40px -8px color-mix(in srgb,var(--glow) 65%,transparent);transition:transform 1s var(--ease-out),opacity .5s ease .3s}
+.door-leaf::before{content:"";position:absolute;inset:7% 13% 52%;border:1px solid #ecebe61c;border-radius:4px;box-shadow:0 0 0 5px #0000001f,0 calc(100% + 26px) 0 0 transparent}
+.door-leaf::after{content:"";position:absolute;inset:53% 13% 19%;border:1px solid #ecebe61c;border-radius:4px;box-shadow:0 0 0 5px #0000001f}
+.door-knob{position:absolute;right:6%;top:50%;width:8px;height:8px;border-radius:50%;background:#c8b28a;box-shadow:0 0 14px #c8b28a80}
+.door:hover .door-leaf{transform:rotateY(-40deg)}
+.door.open .door-leaf{transform:rotateY(-112deg);opacity:0}
+.door::after{content:"";position:absolute;z-index:2;inset:55% 0 0;pointer-events:none;background:linear-gradient(to top,#08090bd9,transparent)}
+.door-name{position:absolute;z-index:3;bottom:18px;inset-inline:0;text-align:center;font-size:13px;color:#c9c5ba;transition:color .3s}
+.door.open .door-name{color:#fff}
+html[lang=ar] .door-name{font-size:15px}
+.door-mark{position:absolute;z-index:4;top:22px;left:24px;opacity:0;transition:opacity .3s;white-space:nowrap;display:flex;align-items:center;gap:10px;color:#f7f4ec;font-size:21px;font-weight:500;letter-spacing:-.6px;direction:ltr;pointer-events:none;text-shadow:0 1px 18px #000a}
+.door.open .door-mark{opacity:1;transition:opacity .6s ease .35s}
+html[dir=rtl] .door-mark{left:auto;right:24px}
+.door-mark svg{width:27px;height:27px;fill:#f3b27a;stroke:none;filter:drop-shadow(0 0 12px #f3b27a70)}
+.dream-meta{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:20px 22px 22px}
+.dream-meta>span:first-child{display:grid;gap:7px;min-width:0}
+.dream-meta:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:22px}
+.dream-go{display:inline-flex;align-items:center;gap:12px;flex:none;height:44px;padding:0 20px;border-radius:999px;background:var(--ink-fill);color:var(--on-ink);font-size:13px;white-space:nowrap;transition:transform .3s var(--ease-out)}
+html[lang=ar] .dream-go{font-size:14px}
+.dream-go svg{width:14px;height:14px;stroke-width:1.8;transition:transform .3s var(--ease-out)}
+html[dir=rtl] .dream-go svg{transform:scaleX(-1)}
+.dream-meta:hover .dream-go{transform:translateY(-2px)}
+
+/* ---------- the five products and the open seat ---------- */
+.living{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none}
+.living.over{z-index:2}
+.is-living .venture-stage{perspective:900px}
+.is-living .venture-device,.is-living .venture:hover .venture-device{transform:translateX(-50%) translateY(calc(var(--on,0)*-14px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:none}
+/* The screen scrolls as the visitor moves down it. */
+.is-living .venture-device img{aspect-ratio:194/252;object-position:50% var(--pan,0%)}
+/* Sabab: the top card of the deck leans with the hand. */
+.venture-device .deck{position:absolute;inset:6px;overflow:hidden;border-radius:26px}
+.deck::before{content:"";position:absolute;left:4.6%;right:4.6%;top:38%;height:88%;border-radius:12px;background:#0d0d0d}
+.deck::after{content:"";position:absolute;left:8%;right:8%;top:40.5%;height:88%;border-radius:12px;background:#17181a;box-shadow:inset 0 0 0 1px #ffffff12}
+.is-living .venture-device .deck img{position:relative;z-index:1;clip-path:inset(38.6% 5.2% 0 5.2% round 11px);transform-origin:50% 130%;transform:translateX(var(--sx,0px)) rotate(var(--sr,0deg))}
+
+@media(max-width:1100px){.doors{height:390px}}
+@media(max-width:760px){
+  .living-toggle{width:38px;height:38px}
+  .ventures-side{gap:10px}
+  .ventures-side .ventures-lead{margin-inline-end:auto}
+  .dream{margin-bottom:14px}
+  .doors{height:340px;gap:7px;padding:8px}
+  .door.open{flex-grow:6.2}
+  .door:not(.open) .door-name{opacity:0}
+  .door-knob{width:6px;height:6px}
+  .door-mark{top:17px;left:17px;font-size:17px;gap:8px}
+  html[dir=rtl] .door-mark{left:auto;right:17px}
+  .door-mark svg{width:23px;height:23px}
+  .dream-meta{display:grid;gap:16px;padding:18px 18px 20px}
+  .dream-go{justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.door,.door *,.dream,.dream-go,.dream-go svg{transition:none}}
