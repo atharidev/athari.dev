@@ -107,10 +107,6 @@ The owner asked for a more professional, non-neon look. On ar/en: graphite (`#0f
 
 `site.js` is now "Traces": two families of threads wind around the brand ring in opposite directions (a woven lattice), and on each a brass-tipped head leaves a fading ivory/ink trail, so the ring is always being drawn (أثر, a trace). The tube breathes in a slow travelling wave, follows the mouse, turns slightly with scroll, grows in over ~2.4s, pauses offscreen/hidden, honours the pause button and reduced motion (a still, finished frame), and uses fewer threads on small screens. It redraws on the `athari-theme` event.
 
-## Living venture cards and Project Lucid — 2026-12-31 (owner request)
+## Ventures removed — 2026-12-31 (current owner decision)
 
-- The owner asked for Project Lucid on the site and for venture cards that respond to the visitor instead of standing still, keeping the site's look. `living.css` / `living.js` do this on `/ar/` and `/en/`, loaded after `refine.*`.
-- Lucid is the first card in the grid with the same anatomy as the rest, two columns wide; its stage plays four silent in-game scenes with a timeline, and moving across it chooses the scene. The owner rejected an earlier version (opening doors, set apart above the grid); do not bring it back. Clips are in `assets/ventures/lucid/` (`-hd` for large or dense stages), requested only as the card comes near; each WebP is its clip's first frame. The open seat is also two wide so the rows stay full.
-- Each other card draws one idea on a canvas in its stage: Sabab, jobs within reach; AJobs, the weave picking out threads; Athar, a trace that stays lit; Qibla, a line to the Kaaba; Brainstorm, threaded notes; the open seat, a drafting table. The Qibla map is north-up, so that scene never mirrors in Arabic, and its screenshots (`qibla-*-map.webp`) have the app's own line hidden so that only one direction is ever shown.
-- Movement without a pointer stops offscreen, in hidden tabs, with the section's pause button and under reduced motion (no video either).
-- games.athari.dev was removed by the owner on 2026-12-31. Link only to lucid.athari.dev.
+The owner asked for the whole ventures section to go: the cards, Project Lucid's card, the open seat and the header link. This supersedes every earlier note about venture cards, logos or a marquee. Do not restore them without asking. The `.venture*`, `.yp*` and `.rail*` rules in `refine.css` and the rail code in `refine.js` are left over and match nothing. Athar and AJobs were taken down the same day, with their domains.
