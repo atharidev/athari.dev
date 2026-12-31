@@ -1,6 +1,6 @@
-/* athari.dev — the ventures answer the visitor. Lucid is a row of dream doors; each other card draws what its
+/* athari.dev — the ventures answer the visitor. Lucid plays its own scenes; each other card draws what its
    product does around the pointer. Without a pointer a slow hand moves for the visitor. Native canvas, no
-   dependencies; the only requests are Lucid's own silent clips, asked for as the doors come near. */
+   dependencies; the only requests are Lucid's own silent clips, asked for as its card comes near. */
 (() => {
   'use strict';
   const section = document.querySelector('.ventures');
@@ -15,64 +15,74 @@
     new IntersectionObserver(list => fn(list[list.length - 1].isIntersecting), { rootMargin: margin }).observe(el);
   };
 
+  const mix = (a, b, k) => a + (b - a) * k;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   // ---------- Project Lucid ----------
-  const dream = section.querySelector('.dream');
-  let syncDream = () => {};
-  if (dream) {
-    const doors = [...dream.querySelectorAll('.door')];
-    let at = Math.max(0, doors.findIndex(d => d.classList.contains('open'))), near = false, seen = false, held = false;
-    const clip = door => {
-      let video = door.querySelector('video');
-      if (!video) {
-        video = document.createElement('video');
-        video.muted = true; video.playsInline = true; video.preload = 'auto';
-        video.setAttribute('muted', ''); video.setAttribute('playsinline', ''); video.setAttribute('aria-hidden', 'true');
-        video.tabIndex = -1; video.src = door.dataset.clip;
-        video.addEventListener('playing', () => video.classList.add('on'));
-        // A clip that ends opens the next door, unless someone is standing in this one.
-        video.addEventListener('ended', () => {
-          if (held) { video.currentTime = 0; syncDream(); } else open((doors.indexOf(door) + 1) % doors.length);
-        });
-        door.querySelector('img').after(video);
-      }
+  // Four scenes of the game. Each plays through and the next dissolves in; a hand moving across chooses instead.
+  const lucid = section.querySelector('.venture.lucid');
+  let syncFilm = () => {};
+  if (lucid) {
+    const stage = lucid.querySelector('.venture-stage'), film = lucid.querySelector('.film'), marks = [...lucid.querySelectorAll('.chapters span')];
+    const shots = [...film.querySelectorAll('img')].map(still => ({ still, video: null }));
+    const size = stage.clientWidth * Math.min(window.devicePixelRatio || 1, 2) > 1000 ? '-hd.mp4' : '.mp4';
+    const version = (shots[0].still.getAttribute('src').match(/\?.*$/) || [''])[0];
+    let at = 0, near = false, seen = false, held = false, meter = 0, wait = 0, aimed = 0;
+    const load = i => {
+      const shot = shots[i];
+      if (shot.video) return shot.video;
+      const video = shot.video = document.createElement('video');
+      video.className = 'shot'; video.muted = true; video.playsInline = true; video.preload = 'auto'; video.tabIndex = -1;
+      video.setAttribute('muted', ''); video.setAttribute('playsinline', '');
+      video.style.cssText = shot.still.style.cssText;
+      video.src = shot.still.dataset.clip + size + version;
+      // The next scene is asked for only once this one runs, so it is there when its turn comes.
+      video.addEventListener('playing', () => { video.classList.add('ready'); if (i === at) load((i + 1) % shots.length); });
+      video.addEventListener('ended', () => { if (i !== at) return; if (held) { video.currentTime = 0; syncFilm(); } else show((i + 1) % shots.length); });
+      shot.still.after(video);
       return video;
     };
-    syncDream = () => doors.forEach((door, i) => {
-      if (i === at && near && !reduced.matches) {
-        const video = clip(door);
-        if (seen && !quiet()) { const p = video.play(); if (p) p.catch(() => {}); } else video.pause();
-      } else { const video = door.querySelector('video'); if (video) video.pause(); }
-    });
-    const open = i => {
+    const measure = () => {
+      meter = 0;
+      const video = shots[at].video;
+      marks[at].style.setProperty('--p', reduced.matches ? 1 : video && video.duration ? (video.currentTime / video.duration).toFixed(4) : 0);
+      if (video && !video.paused) meter = requestAnimationFrame(measure);
+    };
+    syncFilm = () => {
+      if (near && !reduced.matches) load(at);
+      shots.forEach(({ still, video }, i) => {
+        still.classList.toggle('on', i === at);
+        marks[i].classList.toggle('on', i === at);
+        if (i !== at) marks[i].style.setProperty('--p', 0);
+        if (!video) return;
+        video.classList.toggle('on', i === at);
+        if (i !== at) setTimeout(() => { if (i !== at) video.pause(); }, 700); // it keeps moving while it dissolves
+        else if (seen && !quiet()) { const p = video.play(); if (p) p.then(() => { if (!meter) measure(); }, () => {}); }
+        else video.pause();
+      });
+      if (!meter) measure();
+    };
+    const show = i => {
       if (i === at) return;
       at = i;
-      doors.forEach((door, k) => door.classList.toggle('open', k === at));
-      const video = doors[at].querySelector('video');
-      if (video) video.currentTime = 0;
-      syncDream();
+      if (near && !reduced.matches) load(at).currentTime = 0;
+      syncFilm();
     };
-    let byTouch = false, wait = 0;
-    doors.forEach((door, i) => {
-      door.addEventListener('pointerdown', e => { byTouch = e.pointerType !== 'mouse'; });
-      door.addEventListener('pointerenter', e => {
-        if (e.pointerType !== 'mouse') return;
-        held = true; clearTimeout(wait); wait = setTimeout(() => open(i), 90);
-      });
-      door.addEventListener('focus', () => { if (door.matches(':focus-visible')) { held = true; open(i); } });
-      door.addEventListener('blur', () => { held = false; });
-      // By touch the first tap opens a door and the second walks through it.
-      door.addEventListener('click', e => { if (byTouch && i !== at) { e.preventDefault(); held = true; open(i); } });
-      door.addEventListener('dragstart', e => e.preventDefault());
-    });
-    dream.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { held = false; clearTimeout(wait); } });
-    watch(dream, '500px 0px', v => { near = v; syncDream(); });
-    watch(dream, '-15% 0px', v => { seen = v; syncDream(); });
+    lucid.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return;
+      const b = stage.getBoundingClientRect(), x = clamp((e.clientX - b.left) / b.width, 0, .999), y = clamp((e.clientY - b.top) / b.height, 0, 1);
+      const i = Math.floor((rtl ? .999 - x : x) * shots.length);
+      if (!held || i !== aimed) { held = true; aimed = i; clearTimeout(wait); wait = setTimeout(() => show(i), 130); }
+      if (quiet()) return;
+      film.style.setProperty('--fx', ((.5 - x) * 14).toFixed(1) + 'px');
+      film.style.setProperty('--fy', ((.5 - y) * 7).toFixed(1) + 'px');
+    }, { passive: true });
+    lucid.addEventListener('pointerleave', () => { held = false; clearTimeout(wait); });
+    watch(stage, '500px', v => { near = v; syncFilm(); });
+    watch(stage, '-10%', v => { seen = v; syncFilm(); });
   }
 
   // ---------- the scenes ----------
   const tau = Math.PI * 2;
-  const mix = (a, b, k) => a + (b - a) * k;
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const noise = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const line = (c, x1, y1, x2, y2) => { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
   const card = (c, x, y, w, h, r) => { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); };
@@ -294,7 +304,7 @@
   function wake() { if (!frame && !document.hidden) { last = performance.now() - 16; frame = requestAnimationFrame(tick); } }
 
   // ---------- the visitor decides ----------
-  const settle = () => { if (toggle) toggle.hidden = reduced.matches; syncDream(); wake(); };
+  const settle = () => { if (toggle) toggle.hidden = reduced.matches; syncFilm(); wake(); };
   if (toggle) toggle.addEventListener('click', () => {
     paused = !paused;
     toggle.setAttribute('aria-pressed', String(paused));
